@@ -1,0 +1,44 @@
+{% extends 'library_app/base.html' %}
+{% block content %}
+<h2 class="text-center mb-4">Available Books</h2>
+
+<div class="row justify-content-center mb-4">
+  <div class="col-md-6">
+    <form method="get">
+      <div class="input-group">
+        <input type="text" name="q" value="{{ query }}" class="form-control" placeholder="Search books by title..."/>
+        <button class="btn btn-dark" type="submit"><i class="bi bi-search"></i> Search</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="row g-4">
+  {% for book in books %}
+  <div class="col-md-4">
+    <div class="card h-100 p-3">
+      <h5 class="card-title">{{ book.title }}</h5>
+      <p class="card-text text-muted mb-1"><strong>Author:</strong> {{ book.author }}</p>
+      <p class="card-text text-muted mb-1"><strong>ISBN:</strong> {{ book.isbn }}</p>
+      <p class="card-text mb-3">
+        <strong>Available:</strong>
+        {% if book.available_copies > 0 %}
+          <span class="badge bg-success">{{ book.available_copies }} copies</span>
+        {% else %}
+          <span class="badge bg-secondary">Not Available</span>
+        {% endif %}
+      </p>
+      {% if book.available_copies > 0 %}
+        <a href="{% url 'borrow_book' book.id %}" class="btn btn-dark mt-auto">
+          <i class="bi bi-book"></i> Borrow
+        </a>
+      {% else %}
+        <button class="btn btn-secondary mt-auto" disabled>Not Available</button>
+      {% endif %}
+    </div>
+  </div>
+  {% empty %}
+    <p class="text-center text-muted">No books found.</p>
+  {% endfor %}
+</div>
+{% endblock %}

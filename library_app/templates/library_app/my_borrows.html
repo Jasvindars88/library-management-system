@@ -1,0 +1,72 @@
+{% extends 'library_app/base.html' %}
+{% block content %}
+<h2 class="mb-4"><i class="bi bi-journal-bookmark"></i> My Borrowed Books</h2>
+
+{% if borrows %}
+<div class="table-responsive">
+  <table class="table table-bordered table-hover bg-white rounded">
+    <thead class="table-dark">
+      <tr>
+        <th>#</th>
+        <th>Book Title</th>
+        <th>Author</th>
+        <th>Borrow Date & Time</th>
+        <th>Return Date & Time</th>
+        <th>Status</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for borrow in borrows %}
+      <tr>
+        <td>{{ forloop.counter }}</td>
+        <td><strong>{{ borrow.book.title }}</strong></td>
+        <td>{{ borrow.book.author }}</td>
+
+        <td>
+          <span class="text-dark">{{ borrow.borrow_date|date:"F j, Y" }}</span><br>
+          <small class="text-muted"><i class="bi bi-clock"></i> {{ borrow.borrow_date|time:"h:i A" }}</small>
+        </td>
+
+        <td>
+          {% if borrow.return_date %}
+            <span class="text-dark">{{ borrow.return_date|date:"F j, Y" }}</span><br>
+            <small class="text-muted"><i class="bi bi-clock"></i> {{ borrow.return_date|time:"h:i A" }}</small>
+          {% else %}
+            <span class="text-muted">—</span>
+          {% endif %}
+        </td>
+
+        <td>
+          {% if borrow.status == 'borrowed' %}
+            <span class="badge bg-warning text-dark">
+              <i class="bi bi-book"></i> Borrowed
+            </span>
+          {% else %}
+            <span class="badge bg-success">
+              <i class="bi bi-check-circle"></i> Returned
+            </span>
+          {% endif %}
+        </td>
+
+        <td>
+          {% if borrow.status == 'borrowed' %}
+            <a href="{% url 'return_book' borrow.id %}" class="btn btn-sm btn-danger">
+              <i class="bi bi-arrow-return-left"></i> Return
+            </a>
+          {% else %}
+            <span class="text-muted">—</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+  <div class="alert alert-info">
+    <i class="bi bi-info-circle"></i> You haven't borrowed any books yet.
+    <a href="{% url 'book_list' %}">Browse books</a>
+  </div>
+{% endif %}
+{% endblock %}
